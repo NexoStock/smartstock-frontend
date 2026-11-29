@@ -1,4 +1,4 @@
-import { BusinessType } from '../../shared/config/menu';
+﻿import { BusinessType } from '../../shared/config/menu';
 
 export interface SessionResource {
   token: string;
@@ -14,8 +14,11 @@ export interface RegisterRequest {
   businessType: BusinessType;
 }
 
-export interface ForgotPasswordResponse {
-  sent: boolean;
-  email: string;
-  expiresInHours: number;
+export interface MessageResource {
+  message: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
 }

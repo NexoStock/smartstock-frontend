@@ -16,4 +16,9 @@ export const iamRoutes: Routes = [
     loadComponent: () => import('./views/forgot-password').then((m) => m.ForgotPassword),
     data: { titleKey: 'iam.forgotPassword.title', context: 'iam', stories: ["US03"], mockups: ["M25", "M26"] },
   },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./views/reset-password').then((m) => m.ResetPassword),
+    data: { titleKey: 'iam.resetPassword.title', context: 'iam' },
+  },
 ];
