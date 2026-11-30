@@ -8,12 +8,13 @@ import { EmptyState } from '../../../shared/presentation/components/empty-state'
 import { PageHeader } from '../../../shared/presentation/components/page-header';
 import { StatusTag } from '../../../shared/presentation/components/status-tag';
 import { SummaryCard } from '../../../shared/presentation/components/summary-card';
+import { SensorCreate } from '../components/sensor-create';
 import { DevicesStore } from '../../application/devices.store';
 
 // US06 · M31 sensors: status, last reading and current weight
 @Component({
   selector: 'app-sensor-list',
-  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, AlertBanner, EmptyState, PageHeader, StatusTag, SummaryCard],
+  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, AlertBanner, EmptyState, PageHeader, StatusTag, SummaryCard, SensorCreate],
   template: `
     <section aria-labelledby="sensors-title">
       <app-page-header [title]="'devices.sensorList.title' | translate">
@@ -25,6 +26,8 @@ import { DevicesStore } from '../../application/devices.store';
         <app-summary-card [label]="'shared.status.disconnected' | translate" [value]="'' + store.disconnected()" />
         <app-summary-card [label]="'devices.sensorList.availableToLink' | translate" [value]="'' + store.available()" />
       </div>
+
+      <app-sensor-create (registered)="store.fetchSensors()" />
 
       @if (store.error()) {
         <app-alert-banner tone="error">{{ 'shared.error' | translate }}

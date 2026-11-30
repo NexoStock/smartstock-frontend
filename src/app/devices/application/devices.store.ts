@@ -2,9 +2,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { ApiErrorBody, apiError } from '../../shared/infrastructure/api-error';
 import { LinkableProduct, Sensor } from '../domain/model/sensor.entity';
+import { SensorKeyResource } from '../infrastructure/sensor.resource';
 import { DevicesApi } from '../infrastructure/devices-api';
 
 export type DeviceActionResult = { ok: true } | { ok: false; error: ApiErrorBody };
+
+export type SensorRegistrationResult = { ok: true; value: SensorKeyResource } | { ok: false; error: ApiErrorBody };
 
 @Injectable({ providedIn: 'root' })
 export class DevicesStore {
@@ -32,6 +35,23 @@ export class DevicesStore {
     this.api.linkableProducts().subscribe({ next: (p) => this.products.set(p), error: (e) => this.error.set(e) });
   }
 
+  registerSensor(code: string): Observable<SensorRegistrationResult> {
+    this.loading.set(true);
+
+    return this.api.registerSensor(code).pipe(
+      map((value): SensorRegistrationResult => {
+        this.loading.set(false);
+        return { ok: true, value };
+      }),
+      catchError((e) => {
+        this.loading.set(false);
+        return of<SensorRegistrationResult>({
+          ok: false,
+          error: apiError(e),
+        });
+      }),
+    );
+  }
   link(sensorId: number, productId: number): Observable<DeviceActionResult> {
     return this.run(this.api.link(sensorId, productId));
   }

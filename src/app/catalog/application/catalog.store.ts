@@ -30,7 +30,7 @@ export class CatalogStore {
     this.loading.set(true);
     this.error.set(null);
 
-    this.api.products.getAll().subscribe({
+    this.api.getAllWithSensors().subscribe({
       next: (products) => {
         this.products.set(products);
         this.loading.set(false);
@@ -47,9 +47,18 @@ export class CatalogStore {
     this.error.set(null);
     this.current.set(null);
 
-    this.api.products.getById(id).subscribe({
-      next: (product) => {
-        this.current.set(product);
+    this.api.getAllWithSensors().subscribe({
+      next: (products) => {
+        const product = products.find(
+          (item) => String(item.id) === String(id),
+        );
+
+        if (!product) {
+          this.error.set(new Error(`Product ${id} not found`));
+        } else {
+          this.current.set(product);
+        }
+
         this.loading.set(false);
       },
       error: (e) => {
