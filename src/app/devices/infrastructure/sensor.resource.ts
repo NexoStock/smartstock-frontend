@@ -15,3 +15,8 @@ export interface LinkableProductResource {
   pesoUnitario: number;
   sensorId: number | null;
 }
+export interface SensorKeyResource {
+  id: number;
+  codigo: string;
+  claveDispositivo: string;
+}
