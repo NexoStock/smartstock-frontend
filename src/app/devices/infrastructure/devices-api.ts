@@ -5,7 +5,11 @@ import { BaseApi } from '../../shared/infrastructure/base-api';
 import { BaseApiEndpoint } from '../../shared/infrastructure/base-api-endpoint';
 import { LinkableProduct, Sensor } from '../domain/model/sensor.entity';
 import { SensorAssembler } from './sensor.assembler';
-import { LinkableProductResource, SensorResource } from './sensor.resource';
+import {
+  LinkableProductResource,
+  SensorKeyResource,
+  SensorResource,
+} from './sensor.resource';
 
 // TS01 readings (sent by the device), TS05 sensor status, US04 link, US06 sensor list
 @Injectable({ providedIn: 'root' })
@@ -14,6 +18,12 @@ export class DevicesApi extends BaseApi {
   private readonly sensorsUrl = `${this.baseUrl}${environment.endpoints.sensors}`;
   readonly sensors = new BaseApiEndpoint<Sensor, SensorResource>(this.http, this.sensorsUrl, this.assembler);
 
+  registerSensor(code: string): Observable<SensorKeyResource> {
+    return this.http.post<SensorKeyResource>(
+      this.sensorsUrl,
+      { codigo: code },
+    );
+  }
   link(sensorId: number, productId: number): Observable<Sensor> {
     return this.http.post<SensorResource>(`${this.sensorsUrl}/vincular`, { sensorId, productoId: productId }).pipe(
       map((r) => this.assembler.toEntityFromResource(r)),

@@ -5,6 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AlertBanner } from '../../../shared/presentation/components/alert-banner';
 import { FormField } from '../../../shared/presentation/components/form-field';
 import { PageHeader } from '../../../shared/presentation/components/page-header';
+import { SensorCreate } from '../components/sensor-create';
 import { DevicesStore } from '../../application/devices.store';
 
 type LinkError = { kind: 'inUse'; productName: string } | { kind: 'productHasSensor' } | { kind: 'missing' } | { kind: 'generic' };
@@ -12,7 +13,7 @@ type LinkError = { kind: 'inUse'; productName: string } | { kind: 'productHasSen
 // US04 · M32 link sensor, M33 sensor already in use
 @Component({
   selector: 'app-sensor-link',
-  imports: [RouterLink, MatButtonModule, TranslatePipe, AlertBanner, FormField, PageHeader],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, AlertBanner, FormField, PageHeader, SensorCreate],
   template: `
     <section aria-labelledby="link-title">
       <app-page-header [title]="'devices.sensorLink.title' | translate" />
@@ -33,6 +34,8 @@ type LinkError = { kind: 'inUse'; productName: string } | { kind: 'productHasSen
             }
           </select>
         </app-form-field>
+
+        <app-sensor-create (registered)="onSensorRegistered($event.id)" />
 
         <app-form-field [id]="'product'" [label]="'devices.sensorLink.product' | translate" [error]="productError()">
           <select id="product" class="ss-input" [attr.aria-invalid]="!!productError()" (change)="productId.set(toNumber($any($event.target).value)); error.set(null)">
@@ -104,6 +107,11 @@ export class SensorLink implements OnInit {
     if (preset) this.sensorId.set(preset);
   }
 
+  protected onSensorRegistered(sensorId: number): void {
+    this.sensorId.set(sensorId);
+    this.error.set(null);
+    this.store.fetchSensors();
+  }
   protected toNumber(value: string): number | null {
     return value ? Number(value) : null;
   }
