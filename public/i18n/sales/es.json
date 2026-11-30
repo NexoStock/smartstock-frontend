@@ -1,5 +1,25 @@
 {
   "inventory": {
+    "receipt": {
+      "print": "Imprimir",
+      "saleTitle": "Comprobante interno de venta",
+      "purchaseTitle": "Comprobante interno de compra",
+      "number": "Numero de operacion",
+      "date": "Fecha",
+      "supplier": "Proveedor",
+      "unknownSupplier": "No disponible",
+      "status": "Estado",
+      "product": "Producto",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio / costo unitario",
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "footer": "Documento interno de SMARTSTOCK. No es un comprobante tributario de SUNAT.",
+      "printHelp": "Para descargar el PDF, pulsa Imprimir y selecciona Guardar como PDF.",
+      "statusReceived": "Recibida",
+      "statusCancelled": "Cancelada",
+      "statusPending": "Pendiente"
+    },
     "saleList": {
       "title": "Ventas",
       "new": "Nueva venta",
