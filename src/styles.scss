@@ -22,3 +22,48 @@ h1 { font-size: 1.5rem; margin: 0 0 0.5rem; font-weight: 500; }
 .ss-table tr:last-child td { border-bottom: 0; }
 .ss-muted { color: var(--ss-muted); }
 .ss-note { color: var(--ss-muted); font-size: 0.85rem; }
+
+/* SMARTSTOCK receipt print rules */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html, body {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ss-no-print {
+    display: none !important;
+  }
+}
+/* SMARTSTOCK receipt isolation */
+@media print {
+  body:has(app-receipt-print) * {
+    visibility: hidden !important;
+  }
+
+  app-receipt-print,
+  app-receipt-print * {
+    visibility: visible !important;
+  }
+
+  app-receipt-print {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+  }
+
+  .ss-no-print,
+  .ss-no-print * {
+    display: none !important;
+  }
+}

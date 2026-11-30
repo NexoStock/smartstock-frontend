@@ -1,5 +1,25 @@
 {
   "inventory": {
+    "receipt": {
+      "print": "Print",
+      "saleTitle": "Internal sales receipt",
+      "purchaseTitle": "Internal purchase receipt",
+      "number": "Transaction number",
+      "date": "Date",
+      "supplier": "Supplier",
+      "unknownSupplier": "Not available",
+      "status": "Status",
+      "product": "Product",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price / cost",
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "footer": "Internal SMARTSTOCK document. Not an official tax receipt.",
+      "printHelp": "To download a PDF, click Print and choose Save as PDF.",
+      "statusReceived": "Received",
+      "statusCancelled": "Cancelled",
+      "statusPending": "Pending"
+    },
     "saleList": {
       "title": "Sales",
       "new": "New sale",

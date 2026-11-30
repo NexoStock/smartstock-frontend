@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
+import { IamStore } from '../../../iam/application/iam.store';
+import { ReceiptPrint, ReceiptPrintItem } from '../../../shared/presentation/components/receipt-print';
 import { AlertBanner } from '../../../shared/presentation/components/alert-banner';
 import { Money } from '../../../shared/presentation/components/money';
 import { PageHeader } from '../../../shared/presentation/components/page-header';
@@ -22,6 +24,7 @@ import { PurchasesStore } from '../../application/purchases.store';
     Money,
     PageHeader,
     StatusTag,
+    ReceiptPrint,
   ],
   template: `
     <section aria-labelledby="purchase-title">
@@ -52,6 +55,16 @@ import { PurchasesStore } from '../../application/purchases.store';
       }
 
       @if (store.current(); as p) {
+        <app-receipt-print
+          type="purchase"
+          [documentId]="p.id?.toString() ?? ''"
+          [date]="p.date"
+          [items]="receiptItems(p.items)"
+          [total]="p.total"
+          [businessName]="iam.businessName()"
+          [supplierName]="p.supplierName"
+          [status]="p.status"
+        />
         <div class="ss-card">
           <div class="top">
             <h2 id="purchase-title" class="h2">
@@ -228,11 +241,22 @@ import { PurchasesStore } from '../../application/purchases.store';
 })
 export class PurchaseDetails implements OnInit {
   protected readonly store = inject(PurchasesStore);
+  protected readonly iam = inject(IamStore);
 
   readonly id = input.required<string>();
 
   protected readonly failed = signal(false);
 
+  protected receiptItems(
+    items: { productName: string; quantity: number; unitCost: number; subtotal: number }[],
+  ): ReceiptPrintItem[] {
+    return items.map((item) => ({
+      productName: item.productName,
+      quantity: item.quantity,
+      unitPrice: item.unitCost,
+      subtotal: item.subtotal,
+    }));
+  }
   ngOnInit(): void {
     this.store.fetchPurchase(this.id());
   }

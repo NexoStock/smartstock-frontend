@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
+import { IamStore } from '../../../iam/application/iam.store';
+import { ReceiptPrint, ReceiptPrintItem } from '../../../shared/presentation/components/receipt-print';
 import { AlertBanner } from '../../../shared/presentation/components/alert-banner';
 import { Money } from '../../../shared/presentation/components/money';
 import { PageHeader } from '../../../shared/presentation/components/page-header';
@@ -12,7 +14,7 @@ import { SalesStore } from '../../application/sales.store';
 // US28 · M14 sale details with its stock movements
 @Component({
   selector: 'app-sale-details',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, AlertBanner, Money, PageHeader],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, AlertBanner, Money, PageHeader, ReceiptPrint],
   template: `
     <section aria-labelledby="sale-title">
       <app-page-header [title]="'inventory.saleDetails.title' | translate">
@@ -27,6 +29,14 @@ import { SalesStore } from '../../application/sales.store';
       @if (store.loading()) { <mat-progress-bar mode="indeterminate" /> }
 
       @if (store.current(); as sale) {
+        <app-receipt-print
+          type="sale"
+          [documentId]="sale.id?.toString() ?? ''"
+          [date]="sale.date"
+          [items]="receiptItems(sale.items)"
+          [total]="sale.total"
+          [businessName]="iam.businessName()"
+        />
         <div class="ss-card">
           <h2 id="sale-title" class="h2">{{ 'inventory.saleDetails.sale' | translate }} {{ sale.id }}</h2>
           <dl class="meta">
@@ -73,8 +83,19 @@ import { SalesStore } from '../../application/sales.store';
 })
 export class SaleDetails implements OnInit {
   protected readonly store = inject(SalesStore);
+  protected readonly iam = inject(IamStore);
   readonly id = input.required<string>(); // route param :id (withComponentInputBinding)
 
+  protected receiptItems(
+    items: { productName: string; quantity: number; unitPrice: number; subtotal: number }[],
+  ): ReceiptPrintItem[] {
+    return items.map((item) => ({
+      productName: item.productName,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      subtotal: item.subtotal,
+    }));
+  }
   ngOnInit(): void {
     this.store.fetchSale(this.id());
   }
