@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DateRange, toQuery } from '../../shared/domain/model/date-range';
 
@@ -41,19 +41,48 @@ export class PurchasesApi extends BaseApi {
     purchases: Purchase[];
     total: number;
   }> {
-    // The backend returns every purchase of the business; the date range is applied here.
     const { desde, hasta } = toQuery(range);
 
-    return this.http.get<PurchaseResource[]>(this.url).pipe(
-      map((list) => {
+    return forkJoin({
+      list: this.http.get<PurchaseResource[]>(this.url),
+      suppliers: this.http
+        .get<SupplierResource[]>(
+          `${this.baseUrl}${environment.endpoints.suppliers}`,
+        )
+        .pipe(catchError(() => of([] as SupplierResource[]))),
+    }).pipe(
+      map(({ list, suppliers }) => {
+        const enriched = list.map((purchase) => ({
+          ...purchase,
+          proveedorNombre:
+            purchase.proveedorNombre?.trim() ||
+            suppliers.find(
+              (supplier) =>
+                supplier.id !== null &&
+                Number(supplier.id) === Number(purchase.proveedorId),
+            )?.nombre ||
+            `Proveedor #${purchase.proveedorId}`,
+        }));
+
         const purchases = this.assembler
-          .toEntitiesFromResources(list)
-          .filter((p) => !p.date || ((!desde || p.date >= desde) && (!hasta || p.date.slice(0, 10) <= hasta)));
-        return { purchases, total: purchases.reduce((sum, p) => sum + Number(p.total), 0) };
+          .toEntitiesFromResources(enriched)
+          .filter(
+            (p) =>
+              !p.date ||
+              ((!desde || p.date >= desde) &&
+                (!hasta || p.date.slice(0, 10) <= hasta)),
+          );
+
+        return {
+          purchases,
+          total: purchases.reduce(
+            (sum, purchase) => sum + Number(purchase.total),
+            0,
+          ),
+        };
       }),
     );
   }
-
   get(id: string): Observable<Purchase> {
     return forkJoin({
       resource: this.http.get<PurchaseResource>(`${this.url}/${id}`),
