@@ -108,7 +108,13 @@ import { CatalogStore } from '../../application/catalog.store';
               <p>
                 <app-status-tag [status]="s.status" /> <strong>{{ s.code }}</strong>
               </p>
-              <p class="big">{{ s.weightKg.toFixed(2) }} kg</p>
+              <p class="big">
+                @if (s.weightKg != null) {
+                  {{ s.weightKg.toFixed(2) }} kg
+                } @else {
+                  —
+                }
+              </p>
               <p>
                 ≈ {{ s.units }} {{ 'shared.units' | translate }}
                 {{
